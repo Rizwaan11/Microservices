@@ -1,0 +1,38 @@
+# Deploy to a Kubernetes cluster - DISABLED on purpose.
+# Hosting has not been chosen yet, so this workflow can only be started by hand
+# and the job below never runs (if: false). Nothing here touches any cluster.
+#
+# To enable it later:
+#   1. Pick a cluster and add its kubeconfig as the repository secret KUBE_CONFIG.
+#   2. Create the cluster secrets once (jwt-secret, stripe-secret, stripe-publishable).
+#   3. Remove the `if: false` line and fill in the manifests path (infra/k8s, or a
+#      separate infra/k8s-prod folder if production differs from local dev).
+name: deploy (disabled)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # - name: Write kubeconfig
+      #   run: |
+      #     mkdir -p $HOME/.kube
+      #     echo "${{ secrets.KUBE_CONFIG }}" > $HOME/.kube/config
+      #
+      # - name: Apply manifests
+      #   run: kubectl apply -f infra/k8s
+      #
+      # - name: Restart deployments so they pull the new images
+      #   run: |
+      #     for d in auth tickets orders payments expiration client; do
+      #       kubectl rollout restart deployment/$d-depl
+      #     done
+      - run: echo "deploy is disabled"

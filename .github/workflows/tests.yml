@@ -1,0 +1,38 @@
+# Runs each service's Jest tests on pull requests and on pushes to main.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth, tickets, orders, payments, expiration]
+    defaults:
+      run:
+        working-directory: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+
+      - run: npm ci
+
+      # --watchAll=false makes Jest run once and exit (the default test script
+      # keeps watching, which would hang in CI).
+      # expiration has no test files yet, so it is allowed to find none.
+      - name: Run Jest
+        run: npx jest --no-cache --watchAll=false ${{ matrix.service == 'expiration' && '--passWithNoTests' || '' }}
